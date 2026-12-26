@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Project page</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; }
+body { box-sizing: border-box; margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 24px 20px; background: #fff; color: #111215; font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 460px; }
+h1 { margin: 0 0 12px; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -.02em; }
+p { margin: 0; color: #565a62; }
+</style>
+</head>
+<body>
+<main role="status"><h1 id="head"></h1><p id="say"></p><noscript><p>This page needs JavaScript.</p></noscript></main>
+<script>
+// The page is encrypted (AES-256-GCM).  Its key is computed here from the code at the end of the link, after the #; a browser never sends that part to a server.
+const CORE = 'a4ae86e1ea.bin', $ = id => document.getElementById(id), utf8 = s => new TextEncoder().encode(s);
+const say = (head, text) => { $('head').textContent = head; $('say').textContent = text; };
+const start = async () => {
+  const code = location.hash.slice(1); if (!code) return say('Not public yet', 'This page opens with its complete link only.'); if (!self.crypto?.subtle) return say('Not opened', 'This address has to begin with https.');
+  const slow = setTimeout(() => say('', 'Loading…'), 400);
+  try {
+    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', utf8(code)), 'AES-GCM', false, ['decrypt']);
+    const load = async name => { let r = null; try { r = await fetch(name); } catch { } if (!r?.ok) throw new Error('load'); const b = new Uint8Array(await r.arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: utf8(name) }, key, b.subarray(12)); };
+    const { html, files } = JSON.parse(new TextDecoder().decode(await load(CORE))); clearTimeout(slow);
+    self.file = async path => { const f = files[path]; return new Blob([f.name ? await load(f.name) : f.text], { type: f.type }); }; // the page asks for its numbers and pictures here
+    document.open(); document.write(html); document.close();
+  } catch (e) { clearTimeout(slow); if (e.message === 'load') say('Not loaded', 'Check the connection, then reload.'); else say('Not public yet', 'The link is not complete. Copy all of it, to the last character.'); }
+};
+addEventListener('hashchange', start); start(); // hashchange: the complete link typed or pasted over the short one
+</script>
+</body>
+</html>
